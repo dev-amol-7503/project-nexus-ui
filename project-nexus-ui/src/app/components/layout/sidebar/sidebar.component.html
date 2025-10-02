@@ -1,0 +1,93 @@
+<nav class="sidebar" [class.open]="isOpen" [class.collapsed]="!isOpen">
+  <div class="sidebar-header">
+    <div class="user-profile" *ngIf="currentUser">
+      <div class="user-avatar">
+        {{ currentUser.firstName.charAt(0) }}{{ currentUser.lastName.charAt(0) }}
+      </div>
+      <div class="user-info" *ngIf="isOpen">
+        <div class="user-name">{{ currentUser.firstName }} {{ currentUser.lastName }}</div>
+        <div class="user-role">{{ currentUser.role.name | titlecase }}</div>
+      </div>
+    </div>
+    <button 
+      mat-icon-button 
+      class="toggle-btn"
+      (click)="onToggleSidebar()"
+      [matTooltip]="isOpen ? 'Collapse sidebar' : 'Expand sidebar'">
+      <mat-icon>{{ isOpen ? 'chevron_left' : 'chevron_right' }}</mat-icon>
+    </button>
+  </div>
+
+  <div class="sidebar-content">
+    <mat-nav-list>
+      @for (item of menuItems; track item.label) {
+        @if (item.children) {
+          <mat-expansion-panel [expanded]="item.isActive" class="menu-expansion-panel">
+            <mat-expansion-panel-header class="menu-header">
+              <div class="menu-item-content">
+                <mat-icon class="menu-icon">{{ item.icon }}</mat-icon>
+                @if (isOpen) {
+                  <div class="menu-text-container">
+                    <span class="menu-label">{{ item.label }}</span>
+                    @if (item.badge) {
+                      <div class="menu-badge">{{ item.badge }}</div>
+                    }
+                  </div>
+                }
+              </div>
+            </mat-expansion-panel-header>
+            
+            <mat-nav-list class="submenu-list">
+              @for (child of item.children; track child.label) {
+                <a 
+                  mat-list-item 
+                  [routerLink]="child.route"
+                  class="submenu-item"
+                  [class.active]="child.route === router.url">
+                  <div class="submenu-content">
+                    <mat-icon class="submenu-icon">{{ child.icon }}</mat-icon>
+                    @if (isOpen) {
+                      <span class="submenu-label">{{ child.label }}</span>
+                    }
+                  </div>
+                </a>
+              }
+            </mat-nav-list>
+          </mat-expansion-panel>
+        } @else {
+          <a 
+            mat-list-item 
+            [routerLink]="item.route"
+            class="menu-item"
+            [class.active]="item.isActive"
+            [matTooltip]="!isOpen ? item.label : ''">
+            <div class="menu-item-content">
+              <mat-icon class="menu-icon">{{ item.icon }}</mat-icon>
+              @if (isOpen) {
+                <div class="menu-text-container">
+                  <span class="menu-label">{{ item.label }}</span>
+                  @if (item.badge) {
+                    <div class="menu-badge">{{ item.badge }}</div>
+                  }
+                </div>
+              }
+            </div>
+          </a>
+        }
+      }
+    </mat-nav-list>
+  </div>
+
+  <div class="sidebar-footer" *ngIf="isOpen">
+    <div class="quick-stats">
+      <div class="stat-item">
+        <div class="stat-value">12</div>
+        <div class="stat-label">Projects</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">47</div>
+        <div class="stat-label">Tasks</div>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,19 @@
+<!-- Main App Layout -->
+<div class="app-container">
+  <!-- Header Component - Only show when user is logged in -->
+  @if (isLoggedIn) {
+    <app-header (sidebarToggle)="onSidebarToggle()" />
+  }
+  
+  <div class="main-content" [class.with-sidebar]="isLoggedIn">
+    <!-- Sidebar Component - Only show when user is logged in -->
+    @if (isLoggedIn) {
+      <app-sidebar [isOpen]="isSidebarOpen" (toggle)="onSidebarToggle()" />
+    }
+    
+    <!-- Main Content Area -->
+    <div class="content-area" [class.sidebar-open]="isSidebarOpen" [class.sidebar-closed]="!isSidebarOpen">
+      <router-outlet />
+    </div>
+  </div>
+</div>

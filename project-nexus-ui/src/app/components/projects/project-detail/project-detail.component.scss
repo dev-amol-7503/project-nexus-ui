@@ -1,0 +1,288 @@
+.project-detail-container {
+  padding: 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// Loading State
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  
+  h3 {
+    margin-top: 16px;
+    color: #64748b;
+  }
+}
+
+// Project Header
+.project-header {
+  margin-bottom: 24px;
+}
+
+.header-actions {
+  margin-bottom: 16px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.project-title-section {
+  flex: 1;
+  
+  h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--dark-color);
+    margin: 0 0 12px 0;
+    line-height: 1.2;
+  }
+}
+
+.project-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-chip {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  
+  &.planning { background: #fef3c7; color: #d97706; }
+  &.in-progress { background: #dbeafe; color: #1d4ed8; }
+  &.completed { background: #dcfce7; color: #15803d; }
+  &.on-hold { background: #fecaca; color: #dc2626; }
+}
+
+.project-dates {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+// Progress Card
+.progress-card {
+  margin-bottom: 24px;
+  border-radius: 12px;
+}
+
+.progress-info {
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    
+    h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--dark-color);
+    }
+    
+    .progress-percentage {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+  }
+}
+
+.project-progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  
+  ::ng-deep {
+    .mat-progress-bar-fill::after {
+      background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+      border-radius: 4px;
+    }
+    
+    .mat-progress-bar-buffer {
+      background: #e2e8f0;
+      border-radius: 4px;
+    }
+  }
+}
+
+.progress-stats {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #64748b;
+  text-align: right;
+}
+
+// Project Content
+.project-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+// Cards
+.description-card,
+.team-card,
+.details-card {
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.team-card {
+  .member-count {
+    font-size: 0.9rem;
+    color: #64748b;
+    font-weight: 500;
+  }
+}
+
+.team-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  
+  &:not(:last-child) {
+    border-bottom: 1px solid #f1f5f9;
+  }
+}
+
+.member-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: white;
+  font-size: 0.9rem;
+}
+
+.member-info {
+  .member-name {
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 2px;
+  }
+  
+  .member-role {
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+}
+
+// Detail Items
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  
+  &:not(:last-child) {
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  mat-icon {
+    color: #94a3b8;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.detail-content {
+  flex: 1;
+  
+  .detail-label {
+    display: block;
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+  
+  .detail-value {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--dark-color);
+  }
+}
+
+.priority-chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  
+  &.urgent { background: #fecaca; color: #dc2626; }
+  &.high { background: #fed7aa; color: #ea580c; }
+  &.medium { background: #fef08a; color: #ca8a04; }
+  &.low { background: #dcfce7; color: #16a34a; }
+}
+
+// Error State
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  color: #64748b;
+  
+  .error-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--dark-color);
+  }
+  
+  p {
+    margin-bottom: 24px;
+    font-size: 1rem;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .project-detail-container {
+    padding: 0 8px;
+  }
+  
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .project-title-section h1 {
+    font-size: 2rem;
+  }
+  
+  .project-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .project-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

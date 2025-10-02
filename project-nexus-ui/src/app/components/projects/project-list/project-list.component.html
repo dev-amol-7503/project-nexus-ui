@@ -1,0 +1,253 @@
+<div class="project-list-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Projects</h1>
+        <p>Manage and track all your projects in one place</p>
+      </div>
+      <button 
+        mat-raised-button 
+        color="primary" 
+        class="create-btn"
+        (click)="createNewProject()">
+        <mat-icon>add</mat-icon>
+        New Project
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  @if (!isLoading) {
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card total">
+          <div class="stat-content">
+            <div class="stat-icon">
+              <mat-icon>folder</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h3>{{ stats.total }}</h3>
+              <p>Total Projects</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card planning">
+          <div class="stat-content">
+            <div class="stat-icon">
+              <mat-icon>schedule</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h3>{{ stats.planning }}</h3>
+              <p>Planning</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card progress">
+          <div class="stat-content">
+            <div class="stat-icon">
+              <mat-icon>trending_up</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h3>{{ stats.inProgress }}</h3>
+              <p>In Progress</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card completed">
+          <div class="stat-content">
+            <div class="stat-icon">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <div class="stat-info">
+              <h3>{{ stats.completed }}</h3>
+              <p>Completed</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Filters and Search -->
+  @if (!isLoading) {
+    <div class="filters-section">
+      <div class="filters-content">
+        <div class="search-box">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Search projects...</mat-label>
+            <input 
+              matInput 
+              [(ngModel)]="searchTerm" 
+              (ngModelChange)="onSearchChange($event)"
+              placeholder="Search by project name or description">
+            <mat-icon matPrefix>search</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-controls">
+          <mat-form-field appearance="outline" class="status-filter">
+            <mat-label>Status</mat-label>
+            <mat-select [(value)]="statusFilter" (selectionChange)="onStatusFilterChange($event.value)">
+              <mat-option value="ALL">All Status</mat-option>
+              <mat-option [value]="ProjectStatus.PLANNING">Planning</mat-option>
+              <mat-option [value]="ProjectStatus.IN_PROGRESS">In Progress</mat-option>
+              <mat-option [value]="ProjectStatus.ON_HOLD">On Hold</mat-option>
+              <mat-option [value]="ProjectStatus.COMPLETED">Completed</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Projects Grid -->
+  @if (!isLoading && filteredProjects.length > 0) {
+    <div class="projects-grid">
+      <div class="projects-container">
+        @for (project of filteredProjects; track project.id) {
+          <div class="project-card">
+            <mat-card (click)="viewProject(project)" class="project-card-content">
+              <div class="project-header">
+                <div class="project-title-section">
+                  <h3 class="project-title">{{ project.name }}</h3>
+                  <mat-chip [class]="getStatusColor(project.status)" class="status-chip">
+                    {{ project.status.replace('_', ' ') }}
+                  </mat-chip>
+                </div>
+                <button 
+                  mat-icon-button 
+                  [matMenuTriggerFor]="projectMenu"
+                  (click)="$event.stopPropagation()"
+                  class="project-menu-btn">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #projectMenu="matMenu" class="project-menu">
+                  <button mat-menu-item (click)="viewProject(project)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>View Details</span>
+                  </button>
+                  @if (canEditProject(project)) {
+                    <button mat-menu-item (click)="editProject(project)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Edit Project</span>
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="deleteProject(project)" class="delete-item">
+                      <mat-icon>delete</mat-icon>
+                      <span>Delete Project</span>
+                    </button>
+                  }
+                </mat-menu>
+              </div>
+
+              <p class="project-description">{{ project.description }}</p>
+
+              <!-- Progress Section -->
+              <div class="progress-section">
+                <div class="progress-info">
+                  <span>Progress</span>
+                  <span>{{ getProgressPercentage(project) | number:'1.0-0' }}%</span>
+                </div>
+                <mat-progress-bar 
+                  mode="determinate" 
+                  [value]="getProgressPercentage(project)"
+                  class="project-progress-bar">
+                </mat-progress-bar>
+                <div class="progress-stats">
+                  <span>
+                    {{ getCompletedTasksCount(project) }}/{{ project.tasks.length }} tasks
+                  </span>
+                </div>
+              </div>
+
+              <!-- Project Meta -->
+              <div class="project-meta">
+                <div class="meta-item">
+                  <mat-icon>event</mat-icon>
+                  <span [class.overdue]="isProjectOverdue(project)">
+                    {{ getDaysRemaining(project.endDate) }} days {{ isProjectOverdue(project) ? 'overdue' : 'left' }}
+                  </span>
+                </div>
+                <div class="meta-item">
+                  <mat-icon>people</mat-icon>
+                  <span>{{ project.teamMembers.length }} members</span>
+                </div>
+                <div class="meta-item">
+                  <mat-icon>flag</mat-icon>
+                  <span class="priority-badge" [class]="getPriorityColor(project.priority)">
+                    {{ project.priority }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Team Avatars -->
+              @if (project.teamMembers.length > 0) {
+                <div class="team-section">
+                  <div class="team-avatars">
+                    @for (member of project.teamMembers.slice(0, 4); track member.id; let i = $index) {
+                      <div 
+                        class="team-avatar"
+                        [style.zIndex]="project.teamMembers.length - i"
+                        [matTooltip]="member.firstName + ' ' + member.lastName">
+                        {{ getMemberInitials(member.firstName, member.lastName) }}
+                      </div>
+                    }
+                    @if (project.teamMembers.length > 4) {
+                      <div class="team-avatar more-members">
+                        +{{ project.teamMembers.length - 4 }}
+                      </div>
+                    }
+                  </div>
+                  <div class="project-owner">
+                    <span>By {{ project.owner.firstName }} {{ project.owner.lastName }}</span>
+                  </div>
+                </div>
+              }
+            </mat-card>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!isLoading && filteredProjects.length === 0) {
+    <div class="empty-state">
+      <div class="empty-content">
+        <mat-icon class="empty-icon">folder_open</mat-icon>
+        <h3>No projects found</h3>
+        <p>
+          @if (searchTerm || statusFilter !== 'ALL') {
+            Try adjusting your search or filters
+          } @else {
+            Get started by creating your first project
+          }
+        </p>
+        @if (!searchTerm && statusFilter === 'ALL') {
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="createNewProject()"
+            class="empty-action-btn">
+            <mat-icon>add</mat-icon>
+            Create Project
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="50" class="loading-spinner"></mat-spinner>
+      <h3>Loading projects...</h3>
+      <p>Please wait while we load your projects</p>
+    </div>
+  }
+</div>

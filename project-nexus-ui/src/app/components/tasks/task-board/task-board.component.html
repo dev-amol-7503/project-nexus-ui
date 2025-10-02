@@ -1,0 +1,149 @@
+<div class="task-board-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Task Board</h1>
+        <p>Drag and drop tasks to update their status</p>
+      </div>
+      <button 
+        mat-raised-button 
+        color="primary" 
+        class="create-btn"
+        (click)="createNewTask()">
+        <mat-icon>add</mat-icon>
+        New Task
+      </button>
+    </div>
+  </div>
+
+  <!-- Column Statistics -->
+  <div class="stats-section" *ngIf="!isLoading">
+    <div class="stats-grid">
+      <div *ngFor="let column of columns" class="stat-card" [style.border-color]="column.color">
+        <div class="stat-content">
+          <div class="stat-icon" [style.background]="column.color">
+            <span class="stat-count">{{ column.tasks.length }}</span>
+          </div>
+          <div class="stat-info">
+            <h3>{{ column.title }}</h3>
+            <p>Tasks</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Board -->
+  <div class="board-container" *ngIf="!isLoading">
+    <div class="board-columns">
+      <div 
+        *ngFor="let column of columns" 
+        class="board-column"
+        cdkDropList
+        [id]="column.status"
+        [cdkDropListData]="column.tasks"
+        (cdkDropListDropped)="drop($event)"
+        cdkDropListConnectedTo="board-columns">
+        
+        <div class="column-header" [style.border-color]="column.color">
+          <div class="column-title">
+            <h3>{{ column.title }}</h3>
+            <span class="task-count">{{ column.tasks.length }}</span>
+          </div>
+          <div class="column-actions">
+            <button mat-icon-button class="add-task-btn" (click)="createNewTask()">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="task-list" cdkDropListGroup>
+          <div 
+            *ngFor="let task of column.tasks" 
+            class="task-card"
+            cdkDrag
+            [class.overdue]="isTaskOverdue(task)">
+            
+            <div class="task-header">
+              <h4 class="task-title">{{ task.title }}</h4>
+              <button 
+                mat-icon-button 
+                [matMenuTriggerFor]="taskMenu"
+                class="task-menu-btn"
+                (click)="$event.stopPropagation()">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+
+              <mat-menu #taskMenu="matMenu" class="task-menu">
+                <button mat-menu-item (click)="viewTask(task)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>View Details</span>
+                </button>
+                <button 
+                  mat-menu-item 
+                  (click)="editTask(task)"
+                  *ngIf="canEditTask(task)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit Task</span>
+                </button>
+                <mat-divider *ngIf="canEditTask(task)"></mat-divider>
+                <button 
+                  mat-menu-item 
+                  (click)="deleteTask(task)"
+                  *ngIf="canEditTask(task)"
+                  class="delete-item">
+                  <mat-icon>delete</mat-icon>
+                  <span>Delete Task</span>
+                </button>
+              </mat-menu>
+            </div>
+
+            <p class="task-description" *ngIf="task.description">
+              {{ task.description }}
+            </p>
+
+            <div class="task-meta">
+              <div class="meta-item">
+                <mat-icon>event</mat-icon>
+                <span [class.overdue-text]="isTaskOverdue(task)">
+                  {{ getDaysRemaining(task.dueDate) }}d {{ isTaskOverdue(task) ? 'ago' : 'left' }}
+                </span>
+              </div>
+              <div class="meta-item">
+                <mat-icon>person</mat-icon>
+                <span>{{ getTaskAssignees(task) }}</span>
+              </div>
+            </div>
+
+            <div class="task-footer">
+              <mat-chip 
+                [class]="getPriorityColor(task.priority)" 
+                class="priority-chip">
+                {{ task.priority }}
+              </mat-chip>
+              <span class="project-name">{{ task.project.name }}</span>
+            </div>
+
+            <!-- Drag handle -->
+            <div class="drag-handle" cdkDragHandle>
+              <mat-icon>drag_handle</mat-icon>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="column.tasks.length === 0" class="empty-column">
+          <mat-icon>assignment</mat-icon>
+          <p>No tasks</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="50" class="loading-spinner"></mat-spinner>
+    <h3>Loading tasks...</h3>
+    <p>Setting up your task board</p>
+  </div>
+</div>

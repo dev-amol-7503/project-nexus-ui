@@ -1,0 +1,301 @@
+<div class="profile-container">
+  <div class="profile-content">
+    <!-- Left Sidebar - Profile Overview -->
+    <div class="profile-sidebar">
+      <mat-card class="profile-card">
+        <div class="profile-header">
+          <div class="avatar-section">
+            <div class="user-avatar large">
+              {{ userInitials }}
+            </div>
+            <div class="user-info">
+              <h2>{{ currentUser?.firstName }} {{ currentUser?.lastName }}</h2>
+              <p class="user-role">{{ getUserRole() | titlecase }}</p>
+              <p class="user-email">{{ currentUser?.email }}</p>
+            </div>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-value">{{ userStats.projects }}</div>
+            <div class="stat-label">Projects</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ userStats.tasksCompleted }}</div>
+            <div class="stat-label">Tasks Done</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ userStats.tasksInProgress }}</div>
+            <div class="stat-label">In Progress</div>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="profile-meta">
+          <div class="meta-item">
+            <mat-icon>person</mat-icon>
+            <div class="meta-content">
+              <span class="meta-label">Username</span>
+              <span class="meta-value">{{ currentUser?.username }}</span>
+            </div>
+          </div>
+          <div class="meta-item">
+            <mat-icon>work</mat-icon>
+            <div class="meta-content">
+              <span class="meta-label">Department</span>
+              <span class="meta-value">Engineering</span>
+            </div>
+          </div>
+          <div class="meta-item">
+            <mat-icon>event</mat-icon>
+            <div class="meta-content">
+              <span class="meta-label">Member Since</span>
+              <span class="meta-value">{{ getMemberSince() }}</span>
+            </div>
+          </div>
+          <div class="meta-item">
+            <mat-icon>verified</mat-icon>
+            <div class="meta-content">
+              <span class="meta-label">Status</span>
+              <span class="meta-value verified">Verified</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="skills-section">
+          <h4>Skills & Expertise</h4>
+          <div class="skills-list">
+            @for (skill of getSkills(); track skill) {
+              <mat-chip class="skill-chip">
+                {{ skill }}
+              </mat-chip>
+            }
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Main Content -->
+    <div class="profile-main">
+      <mat-card class="content-card">
+        <mat-tab-group [(selectedIndex)]="selectedTab" class="profile-tabs">
+          <!-- Edit Profile Tab -->
+          <mat-tab label="Edit Profile">
+            <div class="tab-content">
+              <div class="tab-header">
+                <h3>Personal Information</h3>
+                <p>Update your personal details and contact information</p>
+              </div>
+
+              <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+                <div class="form-section">
+                  <h4>Basic Information</h4>
+                  <div class="form-row">
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>First Name</mat-label>
+                      <input 
+                        matInput 
+                        formControlName="firstName"
+                        [readonly]="!isEditing">
+                      <mat-icon matPrefix>person</mat-icon>
+                      @if (firstName?.hasError('required') && firstName?.touched) {
+                        <mat-error>First name is required</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>Last Name</mat-label>
+                      <input 
+                        matInput 
+                        formControlName="lastName"
+                        [readonly]="!isEditing">
+                      <mat-icon matPrefix>person</mat-icon>
+                      @if (lastName?.hasError('required') && lastName?.touched) {
+                        <mat-error>Last name is required</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+
+                  <div class="form-row">
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>Email</mat-label>
+                      <input 
+                        matInput 
+                        formControlName="email"
+                        type="email"
+                        [readonly]="!isEditing">
+                      <mat-icon matPrefix>email</mat-icon>
+                      @if (email?.hasError('required') && email?.touched) {
+                        <mat-error>Email is required</mat-error>
+                      }
+                      @if (email?.hasError('email') && email?.touched) {
+                        <mat-error>Please enter a valid email</mat-error>
+                      }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>Username</mat-label>
+                      <input 
+                        matInput 
+                        formControlName="username"
+                        [readonly]="!isEditing">
+                      <mat-icon matPrefix>alternate_email</mat-icon>
+                      @if (username?.hasError('required') && username?.touched) {
+                        <mat-error>Username is required</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-section">
+                  <h4>Professional Information</h4>
+                  <div class="form-row">
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>Phone Number</mat-label>
+                      <input 
+                        matInput 
+                        formControlName="phone"
+                        [readonly]="!isEditing">
+                      <mat-icon matPrefix>phone</mat-icon>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline" class="half-width">
+                      <mat-label>Department</mat-label>
+                      <input 
+                        matInput 
+                        formControlName="department"
+                        [readonly]="!isEditing">
+                      <mat-icon matPrefix>business</mat-icon>
+                    </mat-form-field>
+                  </div>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Position</mat-label>
+                    <input 
+                      matInput 
+                      formControlName="position"
+                      [readonly]="!isEditing">
+                    <mat-icon matPrefix>work</mat-icon>
+                  </mat-form-field>
+                </div>
+
+                <div class="form-actions">
+                  @if (!isEditing) {
+                    <button 
+                      mat-raised-button 
+                      color="primary" 
+                      type="button"
+                      (click)="toggleEdit()">
+                      <mat-icon>edit</mat-icon>
+                      Edit Profile
+                    </button>
+                  } @else {
+                    <div class="action-buttons">
+                      <button 
+                        mat-stroked-button 
+                        type="button"
+                        (click)="toggleEdit()">
+                        Cancel
+                      </button>
+                      <button 
+                        mat-raised-button 
+                        color="primary" 
+                        type="submit"
+                        [disabled]="isLoading">
+                        @if (isLoading) {
+                          <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+                        }
+                        {{ isLoading ? 'Saving...' : 'Save Changes' }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              </form>
+            </div>
+          </mat-tab>
+
+          <!-- Activity Tab -->
+          <mat-tab label="Recent Activity">
+            <div class="tab-content">
+              <div class="tab-header">
+                <h3>Recent Activity</h3>
+                <p>Your recent actions and updates across projects</p>
+              </div>
+
+              <div class="activity-list">
+                @for (activity of recentActivity; track activity.description) {
+                  <div class="activity-item">
+                    <div class="activity-icon">
+                      <mat-icon [class]="getActivityIconClass(activity.icon)">{{ activity.icon }}</mat-icon>
+                    </div>
+                    <div class="activity-content">
+                      <div class="activity-text">
+                        <strong>{{ activity.action }}</strong> {{ activity.description }}
+                      </div>
+                      <div class="activity-time">{{ activity.time }}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- Security Tab -->
+          <mat-tab label="Security">
+            <div class="tab-content">
+              <div class="tab-header">
+                <h3>Security Settings</h3>
+                <p>Manage your password and security preferences</p>
+              </div>
+
+              <div class="security-sections">
+                <mat-card class="security-card">
+                  <div class="security-header">
+                    <mat-icon class="security-icon">lock</mat-icon>
+                    <div class="security-info">
+                      <h4>Change Password</h4>
+                      <p>Update your password to keep your account secure</p>
+                    </div>
+                  </div>
+                  <button mat-stroked-button color="primary">
+                    Change Password
+                  </button>
+                </mat-card>
+
+                <mat-card class="security-card">
+                  <div class="security-header">
+                    <mat-icon class="security-icon">devices</mat-icon>
+                    <div class="security-info">
+                      <h4>Active Sessions</h4>
+                      <p>Manage your active login sessions across devices</p>
+                    </div>
+                  </div>
+                  <button mat-stroked-button color="primary">
+                    View Sessions
+                  </button>
+                </mat-card>
+
+                <mat-card class="security-card">
+                  <div class="security-header">
+                    <mat-icon class="security-icon">notification_important</mat-icon>
+                    <div class="security-info">
+                      <h4>Two-Factor Authentication</h4>
+                      <p>Add an extra layer of security to your account</p>
+                    </div>
+                  </div>
+                  <button mat-stroked-button color="primary">
+                    Enable 2FA
+                  </button>
+                </mat-card>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </mat-card>
+    </div>
+  </div>
+</div>

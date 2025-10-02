@@ -1,0 +1,97 @@
+// Global Variables
+:root {
+  --primary-color: #4361ee;
+  --secondary-color: #3a0ca3;
+  --accent-color: #4cc9f0;
+  --success-color: #4ade80;
+  --warning-color: #f59e0b;
+  --error-color: #ef4444;
+  --dark-color: #1e293b;
+  --light-color: #f8fafc;
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 70px;
+  --header-height: 64px;
+}
+
+// Main App Layout
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  overflow: hidden;
+}
+
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.with-sidebar {
+    margin-top: var(--header-height);
+    background: white;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.content-area {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: #f8fafc;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: calc(100vh - var(--header-height));
+  margin-left: var(--sidebar-collapsed-width); // Start with collapsed width
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  }
+
+  // Content area states
+  &.sidebar-open {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+  }
+
+  &.sidebar-closed {
+    margin-left: var(--sidebar-collapsed-width);
+    width: calc(100% - var(--sidebar-collapsed-width));
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .main-content {
+    &.with-sidebar {
+      margin-top: 56px;
+    }
+  }
+
+  .content-area {
+    padding: 16px;
+    margin-left: 0 !important;
+    width: 100% !important;
+    
+    &.sidebar-open,
+    &.sidebar-closed {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+}
+
+// Large screens
+@media (min-width: 1440px) {
+  .content-area {
+    padding: 32px;
+  }
+}

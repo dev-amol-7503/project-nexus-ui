@@ -1,0 +1,158 @@
+<div class="project-detail-container">
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-spinner diameter="50"></mat-spinner>
+      <h3>Loading project...</h3>
+    </div>
+  }
+
+  <!-- Project Detail -->
+  @if (!isLoading && project) {
+    <div class="project-detail">
+      <!-- Header -->
+      <div class="project-header">
+        <div class="header-actions">
+          <button mat-stroked-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Back to Projects
+          </button>
+        </div>
+        <div class="header-content">
+          <div class="project-title-section">
+            <h1>{{ project.name }}</h1>
+            <div class="project-meta">
+              <mat-chip [class]="getStatusColor(project.status)" class="status-chip">
+                {{ project.status.replace('_', ' ') }}
+              </mat-chip>
+              <span class="project-dates">
+                {{ project.startDate | date:'mediumDate' }} - {{ project.endDate | date:'mediumDate' }}
+              </span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button mat-raised-button color="primary">
+              <mat-icon>edit</mat-icon>
+              Edit Project
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Section -->
+      <mat-card class="progress-card">
+        <mat-card-content>
+          <div class="progress-info">
+            <div class="progress-text">
+              <h3>Project Progress</h3>
+              <span class="progress-percentage">{{ progressPercentage | number:'1.0-0' }}%</span>
+            </div>
+            <mat-progress-bar 
+              mode="determinate" 
+              [value]="progressPercentage"
+              class="project-progress-bar">
+            </mat-progress-bar>
+            <div class="progress-stats">
+              <span>
+                {{ completedTasksCount }}/{{ totalTasksCount }} tasks completed
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Main Content -->
+      <div class="project-content">
+        <!-- Left Column -->
+        <div class="left-column">
+          <!-- Description -->
+          <mat-card class="description-card">
+            <mat-card-header>
+              <mat-card-title>Description</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ project.description }}</p>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Team Members -->
+          <mat-card class="team-card">
+            <mat-card-header>
+              <mat-card-title>Team Members</mat-card-title>
+              <span class="member-count">{{ teamMembersCount }} members</span>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-list>
+                @for (member of project.teamMembers; track member.id) {
+                  <mat-list-item class="team-member">
+                    <div class="member-avatar">
+                      {{ getMemberInitials(member.firstName, member.lastName) }}
+                    </div>
+                    <div class="member-info">
+                      <div class="member-name">{{ member.firstName }} {{ member.lastName }}</div>
+                      <div class="member-role">{{ member.role.name }}</div>
+                    </div>
+                  </mat-list-item>
+                }
+              </mat-list>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+          <!-- Project Details -->
+          <mat-card class="details-card">
+            <mat-card-header>
+              <mat-card-title>Project Details</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="detail-item">
+                <mat-icon>person</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Project Owner</span>
+                  <span class="detail-value">{{ project.owner.firstName }} {{ project.owner.lastName }}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <mat-icon>flag</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Priority</span>
+                  <mat-chip [class]="getPriorityClass(project.priority)" class="priority-chip">
+                    {{ project.priority }}
+                  </mat-chip>
+                </div>
+              </div>
+              <div class="detail-item">
+                <mat-icon>attach_money</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Budget</span>
+                  <span class="detail-value">{{ formattedBudget }}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <mat-icon>calendar_today</mat-icon>
+                <div class="detail-content">
+                  <span class="detail-label">Created</span>
+                  <span class="detail-value">{{ project.createdAt | date:'mediumDate' }}</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!isLoading && !project) {
+    <div class="error-state">
+      <mat-icon class="error-icon">error_outline</mat-icon>
+      <h3>Project not found</h3>
+      <p>The project you're looking for doesn't exist or you don't have access to it.</p>
+      <button mat-raised-button color="primary" (click)="goBack()">
+        Back to Projects
+      </button>
+    </div>
+  }
+</div>
